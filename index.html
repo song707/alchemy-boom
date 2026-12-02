@@ -3636,10 +3636,7 @@
         setTip("【终极收尾】觅得 3 阶🟢聚气丸！点👇箭头指的格6，立刻合出 4 阶🔮筑基丹通关！", true);
         break;
       case 101:
-        setTip("【进阶心法 1/2 · 🌸三花聚顶】把🌿点在两棵草中间的👆格6！3合1 灵石×1.5 且成丹稳炉 -8°，还能连环触发二连三花！", true);
-        break;
-      case 102:
-        setTip("【进阶心法 2/2 · 隔空蓄火布局】点👆边缘空位格0！入炉蓄温 +2° 既不会急升温，又能提前为下一波【🌸三花聚顶】埋子！", true);
+        setTip("【第 2 关进阶心法】点👇格6（两棵草中间），亲眼看【🌸三花聚顶 + ⛓️二连连锁升阶】领额外灵石赏赐！", true);
         break;
     }
   }
@@ -3683,7 +3680,7 @@
       bestRunTier: Math.max(1, ...grid.filter(v => v > 0 && v !== WILD)),
       curTier: stage.cur,
       nextTier: stage.next,
-      fixedQueue: runGuide ? [1, 1, 1, 1] : (runAdvGuide ? [1, 1] : []),
+      fixedQueue: runGuide ? [1, 1, 1, 1] : (runAdvGuide ? [1] : []),
       freeCools: stage.freeCools + (runGuide ? 0 : getEffectiveFurnaceSpec().bonusFreeCools),
       coolCount: 0,
       seekCount: 0,
@@ -3740,7 +3737,7 @@
     if (runGuide || runAdvGuide) {
       updateGuideTip();
       if (runAdvGuide) {
-        showCritBanner("🎓 第 2 关进阶心法：2 步掌握「🌸三花聚顶」与「隔空蓄火布局」！", "jade", 3200);
+        showCritBanner("🎓 第 2 关进阶心法：亲手触发一次「🌸三花聚顶 + ⛓️二连连锁升阶」！", "jade", 2800);
       }
     } else if (bonusSalary > 0) {
       setTip(`🎁 已携今日俸禄 +${bonusSalary}💎 开炉！${stage.introTip}`);
@@ -3776,10 +3773,7 @@
       setTip("【终极收尾】点👇箭头指的格6，把刚觅到的 3 阶聚气丸合出 4 阶筑基丹通关！", true); return;
     }
     if (state.guideStep === 101 && idx !== 6) {
-      setTip("【进阶心法 1/2】点👆指向的格6（两棵🌿中间），亲手触发【🌸三花聚顶】3合1连击！", true); return;
-    }
-    if (state.guideStep === 102 && idx !== 0) {
-      setTip("【进阶心法 2/2】点👆指向的边缘空位格0，体验不合丹的【隔空蓄火 +2° 布局】！", true); return;
+      setTip("【第 2 关进阶心法】点👇格6（两棵🌿中间），触发【🌸三花聚顶 + ⛓️二连连锁升阶】领额外灵石！", true); return;
     }
 
     const val = state.grid[idx];
@@ -4012,7 +4006,9 @@
         };
 
         if (!willCrit) {
-          addStones(normalGain);
+          // ⛓️ 连锁升阶额外赏赐（2连 +8💎 / 2连三花 +12💎 / 3连 +18💎 / 4+连 +32💎）
+          const chainBonus = combo >= 4 ? 32 : (combo === 3 ? 18 : (combo === 2 ? ((isThree || isFourPlus) ? 12 : 8) : 0));
+          addStones(normalGain + chainBonus);
           if (isFourPlus) {
             state.heat = Math.max(15, state.heat - 12);
           } else if (isThree) {
@@ -4040,33 +4036,54 @@
             else state.lastWinMethod = `正常合成`;
           }
 
+          const hasNextChain = normalNextLv < maxTier && findMergeGroup(anchorIdx).group.length >= 2;
+          const chainLabel = combo >= 4 ? `⚡ ${combo}连大道连升` : (combo === 3 ? "⛓️ 三连连锁飞升" : "⛓️ 二连连锁升阶");
+
           if (isFourPlus) {
             Sound.crit();
             shakeCauldron();
             spawnSparks(anchorIdx, ["#ffe97a", "#ff8c42", "#ffffff"], 18);
-            showCritBanner(`✨ 四象归元！${mergeCount}合1 直跳+2阶 · 稳炉 -12° → ${PILL_TIERS[normalNextLv].emoji}${PILL_TIERS[normalNextLv].name}！`, "gold", 3100);
-            floatTextAtCell(anchorIdx, `✨四象归元 +${normalGain}💎 -12°`, "#ffe866");
+            const cText = chainBonus > 0 ? ` · ${chainLabel}额外赏 +${chainBonus}💎` : "";
+            showCritBanner(`✨ 四象归元！${mergeCount}合1 直跳+2阶 · 稳炉 -12°${cText}！`, "gold", 3100);
+            floatTextAtCell(anchorIdx, `✨四象归元 +${normalGain + chainBonus}💎 -12°`, "#ffe866");
             if (state.guideStep === 0) {
-              setTip(`✨ 四象归元！${mergeCount}枚同阶合围直跳 +2 阶炼成【${PILL_TIERS[normalNextLv].name}】，获 +${normalGain}💎 并成丹稳炉 -12°！`, false, true);
+              setTip(`✨ 四象归元！${mergeCount}枚同阶合围直跳 +2 阶炼成【${PILL_TIERS[normalNextLv].name}】，获 +${normalGain + chainBonus}💎 并稳炉 -12°！`, false, true);
             }
           } else if (isThree) {
             Sound.threeMerge();
-            spawnSparks(anchorIdx, ["#7affd4", "#ffe97a", "#ffffff"], 14);
-            showCritBanner(`🌸 三花聚顶！3合1 灵石×1.5 · 稳炉 -8°！`, "jade", 2800);
-            floatTextAtCell(anchorIdx, `🌸三花聚顶 +${normalGain}💎 -8°`, "#7affd4");
+            if (combo >= 2) shakeCauldron();
+            spawnSparks(anchorIdx, combo >= 2 ? ["#ffe97a", "#7affd4", "#ffffff"] : ["#7affd4", "#ffe97a", "#ffffff"], combo >= 2 ? 18 : 14);
+            if (combo >= 2) {
+              showCritBanner(`${chainLabel} × 🌸三花聚顶！额外赏赐 +${chainBonus}💎 · 稳炉 -8°！`, "gold", 3000);
+              floatTextAtCell(anchorIdx, `⛓️${combo}连三花 +${normalGain}💎 赏+${chainBonus}💎`, "#ffe866");
+            } else {
+              showCritBanner(`🌸 三花聚顶！3合1 灵石×1.5 · 稳炉 -8°${hasNextChain ? " · 连锁蓄势！" : "！"}`, "jade", hasNextChain ? 1400 : 2600);
+              floatTextAtCell(anchorIdx, `🌸三花聚顶 +${normalGain}💎 -8°`, "#7affd4");
+            }
             if (state.guideStep === 0) {
-              setTip(`🌸 三花聚顶！3合1 获 +${normalGain}💎，成丹稳炉回落 -8°！`, false, true);
+              setTip(combo >= 2
+                ? `⛓️ ${combo}连三花聚顶！炼成【${PILL_TIERS[normalNextLv].name}】获 +${normalGain}💎，连锁升阶额外赏赐 +${chainBonus}💎！`
+                : `🌸 三花聚顶！3合1 获 +${normalGain}💎，成丹稳炉回落 -8°！`, false, true);
+            }
+          } else if (combo >= 2) {
+            Sound.merge(combo, normalNextLv);
+            shakeCauldron();
+            spawnSparks(anchorIdx, ["#ffe97a", "#7affd4", "#ffffff"], 16);
+            showCritBanner(`${chainLabel}！炼成 ${PILL_TIERS[normalNextLv].emoji}${PILL_TIERS[normalNextLv].name} · 额外赏赐 +${chainBonus}💎！`, "gold", 2800);
+            floatTextAtCell(anchorIdx, `⛓️${combo}连升阶 +${normalGain}💎 赏+${chainBonus}💎`, "#ffe866");
+            if (state.guideStep === 0) {
+              setTip(`${chainLabel}！连锁炼成【${PILL_TIERS[normalNextLv].name}】获 +${normalGain}💎，额外连锁赏赐 +${chainBonus}💎！`, false, true);
             }
           } else {
             Sound.merge(combo, normalNextLv);
             spawnSparks(anchorIdx, normalNextLv >= 5 ? ["#ffe97a", "#ff9e52", "#ffffff"] : ["#7affd4", "#ffe08a"], normalNextLv >= 5 ? 12 : 8);
             const prefix = state.guideStep === 2
               ? (combo === 1 ? "① 先萃出" + PILL_TIERS[normalNextLv].emoji : "② 2连击→" + PILL_TIERS[normalNextLv].emoji + "!")
-              : (usedWild ? "✨药引合体!" : (combo > 1 ? `${combo}连击!` : ""));
-            floatTextAtCell(anchorIdx, `${prefix} +${normalGain}💎`, combo > 1 || usedWild ? "#7affd4" : "#ffd978");
+              : (usedWild ? "✨药引合体!" : "");
+            floatTextAtCell(anchorIdx, `${prefix} +${normalGain}💎`, usedWild ? "#7affd4" : "#ffd978");
           }
 
-          if (state.guideStep === 0 && !isThree && !isFourPlus && state.heat >= specNow.maxHeat - 18 && state.heat < specNow.maxHeat) {
+          if (state.guideStep === 0 && !isThree && !isFourPlus && combo < 2 && state.heat >= specNow.maxHeat - 18 && state.heat < specNow.maxHeat) {
             if (state.stageId >= 2 && state.grid.some(v => v >= 4 && v !== WILD)) {
               setTip(`⚠️ 炉温危急！双击场上 4 阶以上丹药可【收丹】立降 14° 并赚灵石，或点【💧泼泉降温】！`);
             } else {
@@ -4074,8 +4091,10 @@
             }
           }
 
-          render([anchorIdx], isFourPlus ? anchorIdx : -1);
-          setTimeout(() => { if (ep === runEpoch) resolveMerges(anchorIdx, combo + 1, skipEventAfter); }, isFourPlus ? 520 : 0);
+          render([anchorIdx], (isFourPlus || combo >= 2) ? anchorIdx : -1);
+          // 连锁节拍停顿：若有下一段连锁升阶，刻意停顿 560ms~680ms 让玩家看清第一段成丹再引爆第二段！
+          const nextChainWait = hasNextChain ? (state.guideStep > 0 || isThree || isFourPlus ? 680 : 540) : (isFourPlus ? 480 : 0);
+          setTimeout(() => { if (ep === runEpoch) resolveMerges(anchorIdx, combo + 1, skipEventAfter); }, nextChainWait);
         } else {
           // ===== 两段式慢拍暴击演出：正常阶停 550ms -> 炉温条金光爆闪 + 横幅 + 跳升+1阶 -> 停 750ms =====
           Sound.merge(combo, normalNextLv);
@@ -4092,7 +4111,8 @@
             state.grid[anchorIdx] = critLv;
 
             const critGain = Math.round(PILL_TIERS[critLv].value * Math.min(2.4, 1.5 * multiMult * comboMult));
-            addStones(critGain);
+            const critChainBonus = combo >= 4 ? 32 : (combo === 3 ? 18 : (combo === 2 ? ((isThree || isFourPlus) ? 12 : 8) : 0));
+            addStones(critGain + critChainBonus);
             if (isTutorialCrit) {
               state.heat = 90;
             } else if (isFourPlus) {
@@ -4155,15 +4175,10 @@
       save.guideDone = true;
       persistSave();
     } else if (state.guideStep === 101) {
-      state.guideStep = 102;
-      state.heat = Math.max(state.heat, 48);
-      updateGuideTip();
-    } else if (state.guideStep === 102) {
       state.guideStep = 0;
       save.advGuideDone = true;
       persistSave();
-      showCritBanner("🎉 进阶心法掌握！留意炉内「🌸3合1 / ✨4合1」闪光格，冲 5 阶结金丹！", "jade", 3500);
-      setTip("🎉 已掌握三花聚顶与隔空蓄火布局！接下来自由炼丹，合出 4 阶丹还能双击收丹稳火！", false, true);
+      setTip("🎉 爽！已体验「🌸三花聚顶 + ⛓️二连连锁升阶赏灵石」！接下来自由冲刺 5 阶结金丹（4阶丹可双击收丹降温）！", false, true);
     }
   }
 
@@ -5200,8 +5215,7 @@
       state.guideStep === 2 ? 8 :
       state.guideStep === 4 ? 2 :
       state.guideStep === 7 ? 6 :
-      state.guideStep === 101 ? 6 :
-      state.guideStep === 102 ? 0 : -1;
+      state.guideStep === 101 ? 6 : -1;
 
     cauldronEl.innerHTML = "";
     const gridLen = getGridLen();
@@ -5222,8 +5236,7 @@
               state.guideStep === 2 ? "点此二连" :
               state.guideStep === 4 ? "金火暴击" :
               state.guideStep === 7 ? "合4阶通关" :
-              state.guideStep === 101 ? "🌸3合1" :
-              state.guideStep === 102 ? "蓄火+2°" : "点此格";
+              state.guideStep === 101 ? "🌸3合1二连" : "点此格";
             cell.innerHTML = `<span class="guide-hand"><span class="gh-arrow">👇</span><span class="gh-txt">${guideLabel}</span></span>`;
           }
         } else if (state.guideStep === 0 && canEmptyCellMerge(i, state.curTier)) {
