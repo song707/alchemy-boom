@@ -87,12 +87,12 @@
     padding: 4px 0 6px; gap: 6px;
   }
   .stage-btn {
-    display: inline-flex; align-items: center; gap: 5px;
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0;
     background: linear-gradient(180deg, rgba(94, 62, 24, 0.85), rgba(44, 27, 12, 0.92));
     border: 1px solid rgba(255, 214, 118, 0.58);
     box-shadow: var(--gilt-bevel);
     color: var(--gold-bright); border-radius: 999px;
-    padding: 5px 11px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    padding: 5px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     text-shadow: 0 1px 3px rgba(0,0,0,0.7);
   }
   .stat-pill {
@@ -842,13 +842,35 @@
   .cell-radar.four { background: linear-gradient(135deg, #ffe97a, #ff9933); color: #241002; }
   .cauldron.grid-5 .cell-radar { font-size: 8.5px; padding: 1px 4px; }
   .cell.guide-focus {
-    border: 2px solid #7affd4 !important;
-    box-shadow: inset 0 0 18px rgba(100, 255, 200, 0.45), 0 0 18px rgba(100, 255, 200, 0.6) !important;
-    animation: guideBounce 0.8s infinite ease-in-out;
+    position: relative; z-index: 6; overflow: visible !important;
+    border: 2.5px solid #ffe478 !important;
+    background: radial-gradient(circle, rgba(122, 255, 212, 0.30), rgba(255, 214, 92, 0.16)) !important;
+    box-shadow: inset 0 0 20px rgba(100, 255, 200, 0.55), 0 0 22px rgba(255, 224, 102, 0.82) !important;
+    animation: guideBounce 0.78s infinite ease-in-out;
   }
-  .guide-hand { font-size: 22px; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.75)); }
+  .guide-hand {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    pointer-events: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.92));
+    animation: guideArrowBob 0.75s ease-in-out infinite alternate;
+  }
+  .guide-hand .gh-arrow { font-size: 22px; line-height: 1; }
+  .guide-hand .gh-txt {
+    font-size: 10px; font-weight: 900; color: #1b0e04; white-space: nowrap;
+    background: linear-gradient(90deg, #fff2a8, #ffd25a);
+    border: 1px solid #fff8d4; border-radius: 999px; padding: 1px 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.65);
+  }
+  @keyframes guideArrowBob {
+    from { transform: translateY(-4px); }
+    to   { transform: translateY(3px); }
+  }
   @keyframes hintPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.97); } }
-  @keyframes guideBounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes guideBounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .furnace-shell.guide-dim-board {
+    opacity: 0.44;
+    filter: saturate(0.55) brightness(0.75);
+    transition: opacity 0.25s ease, filter 0.25s ease;
+  }
 
   .cell.harvestable::after {
     content: "双击收";
@@ -1066,8 +1088,9 @@
   }
   .hand-next span.emo { font-size: 19px; line-height: 1.2; }
 
-  .controls { display: grid; grid-template-columns: 1.1fr 1fr 1.05fr; gap: 7px; }
+  .controls { display: grid; grid-template-columns: 1.1fr 1fr 1.05fr; gap: 7px; position: relative; z-index: 14; }
   .ctrl-btn {
+    position: relative; overflow: visible;
     border: 1px solid rgba(255, 224, 150, 0.36); border-radius: 13px; padding: 9px 6px;
     font-size: 13px; font-weight: 900; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -1108,15 +1131,62 @@
   }
   .ctrl-btn:disabled { opacity: 0.38; cursor: not-allowed; filter: grayscale(0.5); }
 
-  /* Onboarding spotlight ring for panel / buttons */
+  /* Onboarding spotlight ring + bouncing pointer arrow bubble for panel / buttons */
   .guide-ring {
-    border: 2px solid #7affd4 !important;
-    box-shadow: 0 0 20px rgba(100, 255, 200, 0.78) !important;
-    animation: guideBtnPulse 0.8s infinite alternate;
+    border: 2.5px solid #ffe478 !important;
+    box-shadow: 0 0 24px rgba(122, 255, 212, 0.92), 0 0 14px rgba(255, 224, 102, 0.85) !important;
+    animation: guideBtnPulse 0.72s infinite alternate;
+    z-index: 20;
+  }
+  .ctrl-btn.guide-ring::before {
+    content: attr(data-guide-arrow);
+    position: absolute;
+    bottom: calc(100% + 14px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px; font-weight: 900; line-height: 1.2;
+    color: #211104; text-shadow: none;
+    background: linear-gradient(180deg, #fff5b8 0%, #ffd254 100%);
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72), 0 0 16px rgba(255, 215, 92, 0.85);
+    pointer-events: none;
+    z-index: 25;
+    animation: guideBubbleBounce 0.68s ease-in-out infinite alternate;
+  }
+  .ctrl-btn.guide-ring::after {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 9px solid #ffd254;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.75));
+    pointer-events: none;
+    z-index: 25;
+    animation: guideArrowTipBounce 0.68s ease-in-out infinite alternate;
+  }
+  .btn-fan.guide-ring::before { left: 2px; transform: none; animation-name: guideBubbleBounceEdge; }
+  .btn-seek.guide-ring::before { left: auto; right: 2px; transform: none; animation-name: guideBubbleBounceEdge; }
+  @keyframes guideBubbleBounce {
+    from { transform: translate(-50%, 0px); }
+    to   { transform: translate(-50%, -7px); }
+  }
+  @keyframes guideBubbleBounceEdge {
+    from { transform: translateY(0px); }
+    to   { transform: translateY(-7px); }
+  }
+  @keyframes guideArrowTipBounce {
+    from { transform: translate(-50%, 0px); }
+    to   { transform: translate(-50%, -7px); }
   }
   @keyframes guideBtnPulse {
     from { transform: scale(1); }
-    to { transform: scale(1.03); }
+    to { transform: scale(1.045); }
   }
 
   /* Modals - Gilded Obsidian Xianxia Scroll + 鎏金扫光与粒子动效 */
@@ -3560,7 +3630,10 @@
         setTip("【引导 4/5】⚠️ 炉温飙至 90° 进红区，破 100° 会炸炉！快点【💧泼泉降温】保命！", true);
         break;
       case 6:
-        setTip("【引导 5/5】平时 90% 发青灵草。点【🎲灵石觅药 (25💎)】稳得🍵百草萃（每 4 步可用 1 次，第 3 关起更有机会出✨万年药引）！", true);
+        setTip("【引导 5/5】炉内已有两颗 3 阶聚气丸！快点下方箭头指的【🎲灵石觅药 (25💎)】直觅 3 阶聚气丸，马上合成通关！", true);
+        break;
+      case 7:
+        setTip("【终极收尾】觅得 3 阶🟢聚气丸！点👇箭头指的格6，立刻合出 4 阶🔮筑基丹通关！", true);
         break;
       case 101:
         setTip("【进阶心法 1/2 · 🌸三花聚顶】把🌿点在两棵草中间的👆格6！3合1 灵石×1.5 且成丹稳炉 -8°，还能连环触发二连三花！", true);
@@ -3697,7 +3770,10 @@
       setTip("【引导 4/5】炉温 90° 要炸啦！先点下方发光的【💧泼泉降温】！", true); return;
     }
     if (state.guideStep === 6) {
-      setTip("【引导 5/5】最后一步：先点下方发光的【🎲灵石觅药】抽一次珍稀药材！", true); return;
+      setTip("【引导 5/5】先点下方👇箭头指的【🎲灵石觅药】觅一颗 3 阶聚气丸！", true); return;
+    }
+    if (state.guideStep === 7 && idx !== 6) {
+      setTip("【终极收尾】点👇箭头指的格6，把刚觅到的 3 阶聚气丸合出 4 阶筑基丹通关！", true); return;
     }
     if (state.guideStep === 101 && idx !== 6) {
       setTip("【进阶心法 1/2】点👆指向的格6（两棵🌿中间），亲手触发【🌸三花聚顶】3合1连击！", true); return;
@@ -4074,6 +4150,10 @@
     } else if (state.guideStep === 4) {
       state.guideStep = 5;
       updateGuideTip();
+    } else if (state.guideStep === 7) {
+      state.guideStep = 0;
+      save.guideDone = true;
+      persistSave();
     } else if (state.guideStep === 101) {
       state.guideStep = 102;
       state.heat = Math.max(state.heat, 48);
@@ -4753,9 +4833,10 @@
     let rolled, msg, jackpot = false;
 
     if (state.guideStep === 6) {
-      // 第 1 关教学第 5 步：稳得 2 阶百草萃，不白送药引破坏体验
-      rolled = 2;
-      msg = "🍵 教学觅药成功！获得【🍵2阶·百草萃】（正式关每 4 步可觅药 1 次，第 3 关起更有机会得 ✨万年药引）！";
+      // 第 1 关教学第 5 步：直觅 3 阶聚气丸，立刻与炉内已有 3 阶合成 4 阶筑基丹通关，直接爽到！
+      rolled = 3;
+      jackpot = true;
+      msg = "🎲 灵石觅药大显神威！觅得稀有【🟢3阶·聚气丸】！";
     } else {
       state.seekCooldown = 4; // 每次觅药后必须落子 4 步才能再次觅药，杜绝原地连抽刷高阶
       const r = Math.random();
@@ -4815,10 +4896,9 @@
     Sound.seek(jackpot);
 
     if (state.guideStep === 6) {
-      state.guideStep = 0;
-      save.guideDone = true;
-      persistSave();
-      setTip(`✅ 教学完成！${msg} 现在自由炼出 4 阶【🔮筑基丹】过关！`);
+      state.guideStep = 7;
+      showCritBanner("🎲 灵石觅药成功！觅得 3 阶【聚气丸】！", "jade", 1800);
+      updateGuideTip();
     } else {
       setTip(msg);
     }
@@ -5031,11 +5111,19 @@
       : "点绿框合成到此格 · 第 2 关起 4 阶丹可双击收丹";
     nextEmoji.innerHTML = getPillArtSVG(state.nextTier);
 
-    // Guide spotlight rings on dock elements
+    // Guide spotlight rings + unmistakable bouncing arrow bubbles on dock buttons
+    const isBtnGuideStep = (state.guideStep === 3 || state.guideStep === 5 || state.guideStep === 6);
+    furnaceShell.classList.toggle("guide-dim-board", isBtnGuideStep);
     handPanel.classList.toggle("guide-ring", state.guideStep === 1);
     fanBtn.classList.toggle("guide-ring", state.guideStep === 3);
     coolBtn.classList.toggle("guide-ring", state.guideStep === 5);
     seekBtn.classList.toggle("guide-ring", state.guideStep === 6);
+    if (state.guideStep === 3) fanBtn.setAttribute("data-guide-arrow", "👇 点这里升温进金火！");
+    else fanBtn.removeAttribute("data-guide-arrow");
+    if (state.guideStep === 5) coolBtn.setAttribute("data-guide-arrow", "👇 快点降温防炸炉！");
+    else coolBtn.removeAttribute("data-guide-arrow");
+    if (state.guideStep === 6) seekBtn.setAttribute("data-guide-arrow", "👇 点此觅3阶聚气丸！");
+    else seekBtn.removeAttribute("data-guide-arrow");
 
     // Fan button（🔥 鼓风提纯：每8步充能，+16° 确定性把手里药材升 +1 阶 + 暴击+15%，能凑三花/四象时自动亮微光提示！）
     fanBtn.classList.toggle("surged", state.fireSurge);
@@ -5111,6 +5199,7 @@
       state.guideStep === 1 ? 4 :
       state.guideStep === 2 ? 8 :
       state.guideStep === 4 ? 2 :
+      state.guideStep === 7 ? 6 :
       state.guideStep === 101 ? 6 :
       state.guideStep === 102 ? 0 : -1;
 
@@ -5128,10 +5217,14 @@
         } else if (guideTargetCell !== -1) {
           if (i === guideTargetCell) {
             cell.classList.add("guide-focus");
-            const extraTag = state.guideStep === 101
-              ? `<span class="cell-radar three">🌸3合1</span>`
-              : (state.guideStep === 102 ? `<span class="cell-radar three">🔥+2°</span>` : "");
-            cell.innerHTML = `<span class="guide-hand">👆</span>${extraTag}`;
+            const guideLabel =
+              state.guideStep === 1 ? "点此合成" :
+              state.guideStep === 2 ? "点此二连" :
+              state.guideStep === 4 ? "金火暴击" :
+              state.guideStep === 7 ? "合4阶通关" :
+              state.guideStep === 101 ? "🌸3合1" :
+              state.guideStep === 102 ? "蓄火+2°" : "点此格";
+            cell.innerHTML = `<span class="guide-hand"><span class="gh-arrow">👇</span><span class="gh-txt">${guideLabel}</span></span>`;
           }
         } else if (state.guideStep === 0 && canEmptyCellMerge(i, state.curTier)) {
           const previewCnt = previewEmptyCellMergeCount(i, state.curTier);
